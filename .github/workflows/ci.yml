@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint-and-build-go:
+    name: Go Lint & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: courier
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: true
+          cache-dependency-path: courier/go.sum
+
+      - name: Install protoc
+        run: |
+          sudo apt-get update && sudo apt-get install -y protobuf-compiler
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build API
+        run: go build ./api/courier.go
+
+      - name: Build RPC
+        run: go build ./rpc/courier.go
+
+  build-web:
+    name: Build Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: courier-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: courier-app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --registry=https://registry.npmmirror.com
+
+      - name: Build H5
+        run: npm run build:h5

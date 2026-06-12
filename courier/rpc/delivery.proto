@@ -1,0 +1,159 @@
+syntax = "proto3";
+
+package delivery;
+
+option go_package = "./delivery";
+
+// ============= 派送列表 =============
+message ListDeliveryReq {
+  int64 courierId     = 1;
+  int64 deliverStatus = 2;  // 0=全部 1=待派送 2=派送中 3=已妥投 4=已投柜 5=异常
+  int64 page          = 3;
+  int64 pageSize      = 4;
+}
+
+message DeliveryItem {
+  int64  id              = 1;
+  string orderNo         = 2;
+  string receiverName    = 3;
+  string receiverPhone   = 4;
+  string receiverAddress = 5;
+  string itemName        = 6;
+  double itemWeight      = 7;
+  string trackingNo      = 8;
+  int64  deliverStatus   = 9;
+  int64  exceptionType   = 10;
+  string cabinetId       = 11;
+  int64  createdAt       = 12;
+}
+
+message ListDeliveryResp {
+  repeated DeliveryItem orders = 1;
+  int64 total                  = 2;
+}
+
+// ============= 扫码派送 =============
+message ScanDeliveryReq {
+  string orderNo   = 1;
+  string photoUrl  = 2;  // 可选：拍照留证
+  int64  courierId = 3;
+}
+
+message ScanDeliveryResp {
+  string orderNo = 1;
+}
+
+// ============= 妥投确认 =============
+message CompleteDeliveryReq {
+  string orderNo       = 1;
+  string recipientName = 2;  // 签收人
+  string photoUrl      = 3;  // 妥投照片
+  int64  courierId     = 4;
+}
+
+message CompleteDeliveryResp {
+  string orderNo = 1;
+}
+
+// ============= 投快递柜 =============
+message CabinetDeliveryReq {
+  string orderNo    = 1;
+  string cabinetId  = 2;
+  string slotId     = 3;
+  string pickupCode = 4;  // 取件码
+  int64  courierId  = 5;
+}
+
+message CabinetDeliveryResp {
+  string orderNo    = 1;
+  string pickupCode = 2;
+}
+
+// ============= 派送异常 =============
+message AbnormalDeliveryReq {
+  string orderNo      = 1;
+  int64  exceptionType = 2;  // 1=拒收 2=地址错误 3=联系不上 4=其他
+  string remark        = 3;
+  int64  courierId     = 4;
+}
+
+message AbnormalDeliveryResp {
+  string orderNo = 1;
+}
+
+// ============= 派送详情 + 轨迹 =============
+message DetailDeliveryReq {
+  string orderNo = 1;
+  int64  courierId = 2;
+}
+
+message TrackingEvent {
+  int64  id          = 1;
+  int64  status      = 2;
+  string description = 3;
+  string operatedBy  = 4;
+  string photoUrl    = 5;
+  int64  createdAt   = 6;
+}
+
+message DetailDeliveryResp {
+  int64  id              = 1;
+  string orderNo         = 2;
+  string receiverName    = 3;
+  string receiverPhone   = 4;
+  string receiverAddress = 5;
+  string itemName        = 6;
+  double itemWeight      = 7;
+  string trackingNo      = 8;
+  int64  deliverStatus   = 9;
+  string recipientName   = 10;
+  string deliverPhoto    = 11;
+  string cabinetId       = 12;
+  string cabinetSlotId   = 13;
+  int64  exceptionType   = 14;
+  string exceptionRemark = 15;
+  int64  deliveredAt      = 16;
+  int64  createdAt        = 17;
+  repeated TrackingEvent trackings = 18;
+}
+
+// ============= 发送派送通知短信 =============
+message SendDeliverySmsReq {
+  string orderNo   = 1;
+  string phone     = 2;
+  int64  courierId = 3;
+}
+
+message SendDeliverySmsResp {
+  string orderNo = 1;
+}
+
+// ============= 路线规划 =============
+message RouteDeliveryReq {
+  int64  courierId         = 1;
+  repeated string orderNos = 2;  // 要规划的订单号列表
+}
+
+message RouteStop {
+  string orderNo  = 1;
+  string address  = 2;
+  double lng      = 3;
+  double lat      = 4;
+  int64  sequence = 5;  // 排序序号
+}
+
+message RouteDeliveryResp {
+  repeated RouteStop stops = 1;
+  double totalDistance      = 2;  // 总距离(米)
+}
+
+service Delivery {
+  rpc ListDelivery(ListDeliveryReq) returns (ListDeliveryResp);
+  rpc ScanDelivery(ScanDeliveryReq) returns (ScanDeliveryResp);
+  rpc CompleteDelivery(CompleteDeliveryReq) returns (CompleteDeliveryResp);
+  rpc CabinetDelivery(CabinetDeliveryReq) returns (CabinetDeliveryResp);
+  rpc AbnormalDelivery(AbnormalDeliveryReq) returns (AbnormalDeliveryResp);
+  rpc DetailDelivery(DetailDeliveryReq) returns (DetailDeliveryResp);
+  rpc SendDeliverySms(SendDeliverySmsReq) returns (SendDeliverySmsResp);
+  rpc RouteDelivery(RouteDeliveryReq) returns (RouteDeliveryResp);
+}

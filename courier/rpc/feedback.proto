@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package feedback;
+
+option go_package = "./feedback";
+
+// ============= 创建反馈 =============
+message CreateFeedbackReq {
+  int64  courierId = 1;
+  string content   = 2;
+  string images    = 3;  // JSON数组，图片URL列表
+}
+
+message CreateFeedbackResp {
+  int64 id = 1;
+}
+
+// ============= 反馈列表 =============
+message ListFeedbackReq {
+  int64 courierId = 1;
+  int64 page      = 2;
+  int64 pageSize  = 3;
+}
+
+message FeedbackItem {
+  int64  id        = 1;
+  int64  courierId = 2;
+  string content   = 3;
+  string images    = 4;
+  int64  status    = 5;  // 0=待处理 1=处理中 2=已解决
+  string reply     = 6;
+  int64  createdAt = 7;
+}
+
+message ListFeedbackResp {
+  repeated FeedbackItem items = 1;
+  int64 total                 = 2;
+}
+
+service Feedback {
+  rpc CreateFeedback(CreateFeedbackReq) returns (CreateFeedbackResp);
+  rpc ListFeedback(ListFeedbackReq) returns (ListFeedbackResp);
+}

@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: courier-web
+  namespace: sfexpress
+  labels:
+    app: courier-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: courier-web
+  template:
+    metadata:
+      labels:
+        app: courier-web
+    spec:
+      containers:
+        - name: courier-web
+          image: ghcr.io/your-org/sfexpress-web:latest
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: courier-web
+  namespace: sfexpress
+spec:
+  selector:
+    app: courier-web
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: courier-web-ingress
+  namespace: sfexpress
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: courier.your-domain.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: courier-web
+                port:
+                  number: 80
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: courier-api
+                port:
+                  number: 8889

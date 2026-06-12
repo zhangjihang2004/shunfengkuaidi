@@ -1,0 +1,119 @@
+{
+  "pages": [
+    {
+      "path": "pages/init/index",
+      "style": {
+        "navigationBarTitleText": "启动中",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/login/index",
+      "style": {
+        "navigationBarTitleText": "快递员登录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/home/index",
+      "style": {
+        "navigationBarTitleText": "工作台"
+      }
+    },
+    {
+      "path": "pages/pickup/index",
+      "style": {
+        "navigationBarTitleText": "揽收",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/pickup/create",
+      "style": {
+        "navigationBarTitleText": "新建揽收单"
+      }
+    },
+    {
+      "path": "pages/pickup/detail",
+      "style": {
+        "navigationBarTitleText": "揽收详情"
+      }
+    },
+    {
+      "path": "pages/delivery/index",
+      "style": {
+        "navigationBarTitleText": "派送",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/delivery/detail",
+      "style": {
+        "navigationBarTitleText": "派送详情"
+      }
+    },
+    {
+      "path": "pages/message/index",
+      "style": {
+        "navigationBarTitleText": "消息中心",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/feedback/index",
+      "style": {
+        "navigationBarTitleText": "我的反馈"
+      }
+    },
+    {
+      "path": "pages/feedback/create",
+      "style": {
+        "navigationBarTitleText": "提交反馈"
+      }
+    },
+    {
+      "path": "pages/stat/index",
+      "style": {
+        "navigationBarTitleText": "数据统计"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "顺丰快递员",
+    "navigationBarBackgroundColor": "#FF6600",
+    "backgroundColor": "#F5F5F5"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#FF6600",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "static/tab-home.png",
+        "selectedIconPath": "static/tab-home-active.png"
+      },
+      {
+        "pagePath": "pages/pickup/index",
+        "text": "揽收",
+        "iconPath": "static/tab-pickup.png",
+        "selectedIconPath": "static/tab-pickup-active.png"
+      },
+      {
+        "pagePath": "pages/delivery/index",
+        "text": "派送",
+        "iconPath": "static/tab-delivery.png",
+        "selectedIconPath": "static/tab-delivery-active.png"
+      },
+      {
+        "pagePath": "pages/message/index",
+        "text": "消息",
+        "iconPath": "static/tab-message.png",
+        "selectedIconPath": "static/tab-message-active.png"
+      }
+    ]
+  }
+}

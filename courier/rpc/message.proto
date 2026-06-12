@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package message;
+
+option go_package = "./message";
+
+// ============= 消息列表 =============
+message ListMessageReq {
+  int64 courierId = 1;
+  int64 msgType   = 2;  // 0=全部 1=订单 2=系统 3=异常
+  int64 page      = 3;
+  int64 pageSize  = 4;
+}
+
+message MessageItem {
+  int64  id        = 1;
+  int64  msgType   = 2;  // 1=订单 2=系统 3=异常
+  string title     = 3;
+  string content   = 4;
+  string orderNo   = 5;
+  int64  isRead    = 6;  // 0=未读 1=已读
+  int64  createdAt = 7;
+}
+
+message ListMessageResp {
+  repeated MessageItem messages = 1;
+  int64 total                   = 2;
+  int64 unreadCount             = 3;
+}
+
+// ============= 标记已读 =============
+message ReadMessageReq {
+  int64 id        = 1;
+  int64 courierId = 2;
+}
+
+message ReadMessageResp {
+  int64 id = 1;
+}
+
+// ============= 推送消息 =============
+message PushMessageReq {
+  int64  courierId = 1;
+  int64  msgType   = 2;  // 1=订单 2=系统 3=异常
+  string title     = 3;
+  string content   = 4;
+  string orderNo   = 5;
+}
+
+message PushMessageResp {
+  int64 id = 1;
+}
+
+service Message {
+  rpc ListMessage(ListMessageReq) returns (ListMessageResp);
+  rpc ReadMessage(ReadMessageReq) returns (ReadMessageResp);
+  rpc PushMessage(PushMessageReq) returns (PushMessageResp);
+}

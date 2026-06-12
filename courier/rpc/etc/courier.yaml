@@ -1,0 +1,23 @@
+Name: courier.rpc
+ListenOn: 0.0.0.0:9001
+
+Etcd:
+  Hosts:
+    - 127.0.0.1:2379
+  Key: courier.rpc
+
+Mysql:
+  DataSource: root:4ay1nkal3u8ed77y@tcp(115.190.199.230:3306)/sfexpress?charset=utf8mb4&parseTime=true&loc=Asia%2FShanghai
+
+CacheRedis:
+  - Host: 115.190.199.230:6379
+    Type: node
+    Pass: "4ay1nkal3u8ed77y"
+
+Amap:
+  ApiKey: "187319927da50134cdd356771824a90b"
+
+Log:
+  ServiceName: courier-rpc
+  Mode: console
+  Level: info

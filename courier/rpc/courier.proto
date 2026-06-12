@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package courier;
+
+option go_package = "./courier";
+
+// ============= 登录 =============
+message LoginReq {
+  string phone    = 1;
+  string password = 2;
+  string code     = 3;
+}
+
+message CourierInfo {
+  int64  courierId    = 1;
+  string name         = 2;
+  string phone        = 3;
+  string avatar       = 4;
+  string outlet       = 5;
+  int64  outletId     = 6;
+  int64  onlineStatus = 7;
+  int64  role         = 8;
+}
+
+message LoginResp {
+  CourierInfo courierInfo = 1;
+}
+
+// ============= 个人信息 =============
+message GetInfoReq {
+  int64 courierId = 1;
+}
+
+message TodayTaskStat {
+  int64 pendingPickup   = 1;
+  int64 pendingDelivery = 2;
+  int64 finishedPickup  = 3;
+  int64 finishedDeliver = 4;
+}
+
+message GetInfoResp {
+  CourierInfo   courierInfo = 1;
+  TodayTaskStat todayStat   = 2;
+}
+
+// ============= 上下线 =============
+message UpdateStatusReq {
+  int64 courierId = 1;
+  int64 status    = 2;
+}
+
+message UpdateStatusResp {
+  int64 status    = 1;
+  int64 updatedAt = 2;
+}
+
+// ============= 发送验证码 =============
+message SendSmsCodeReq {
+  string phone = 1;
+}
+
+message SendSmsCodeResp {
+  int64  expireSec = 1;
+}
+
+service Courier {
+  rpc Login(LoginReq) returns (LoginResp);
+  rpc GetInfo(GetInfoReq) returns (GetInfoResp);
+  rpc UpdateStatus(UpdateStatusReq) returns (UpdateStatusResp);
+  rpc SendSmsCode(SendSmsCodeReq) returns (SendSmsCodeResp);
+}

@@ -1,0 +1,63 @@
+Name: courier-api
+Host: 0.0.0.0
+Port: 8889
+
+Mode: dev
+
+Auth:
+  AccessSecret: sfexpress-courier-secret-2026
+  AccessExpire: 86400  # 24h
+
+CourierRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: courier.rpc
+
+PickupRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: courier.rpc
+
+DeliveryRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: courier.rpc
+
+CommonRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: courier.rpc
+
+MessageRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: courier.rpc
+
+StatRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: courier.rpc
+
+FeedbackRpc:
+  Etcd:
+    Hosts:
+      - 127.0.0.1:2379
+    Key: courier.rpc
+
+Qiniu:
+  AccessKey: "eH2dqtVNJZJyuI6JVVDb1pQ0FJKjtO5j54eT26gl"
+  SecretKey: "7IrDNElV0GfNeqd-jQVutELuQhCuFmsRKAbT5RF1"
+  Bucket: "shunfengkd"
+  Domain: "https://tfl4m517j.hd-bkt.clouddn.com"
+  UploadHost: "https://up-z2.qiniup.com"
+
+Log:
+  ServiceName: courier-api
+  Mode: console
+  Level: info

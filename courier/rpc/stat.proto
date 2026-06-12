@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package stat;
+
+option go_package = "./stat";
+
+// ============= 今日统计 =============
+message TodayStatReq {
+  int64 courierId = 1;
+}
+
+message TodayStatResp {
+  int64   pendingPickup   = 1;
+  int64   pendingDelivery = 2;
+  int64   finishedPickup  = 3;
+  int64   finishedDeliver = 4;
+  double deliveryRate    = 5;  // 妥投率 百分比
+}
+
+// ============= 历史统计 =============
+message HistoryStatReq {
+  int64 courierId = 1;
+  int64 days      = 2;  // 默认30天
+}
+
+message HistoryDayItem {
+  string date         = 1;  // 2026-06-10
+  int64  pickupCount  = 2;
+  int64  deliverCount = 3;
+}
+
+message HistoryStatResp {
+  repeated HistoryDayItem days = 1;
+}
+
+service Stat {
+  rpc TodayStat(TodayStatReq) returns (TodayStatResp);
+  rpc HistoryStat(HistoryStatReq) returns (HistoryStatResp);
+}

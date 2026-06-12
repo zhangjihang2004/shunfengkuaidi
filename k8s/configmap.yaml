@@ -1,0 +1,85 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: courier-rpc-config
+  namespace: sfexpress
+data:
+  courier.yaml: |
+    Name: courier.rpc
+    ListenOn: 0.0.0.0:9001
+    Etcd:
+      Hosts:
+        - etcd:2379
+      Key: courier.rpc
+    Mysql:
+      DataSource: ${MYSQL_DSN}
+    CacheRedis:
+      - Host: ${REDIS_HOST}
+        Type: node
+        Pass: "${REDIS_PASSWORD}"
+    Amap:
+      ApiKey: "${AMAP_API_KEY}"
+    Log:
+      ServiceName: courier-rpc
+      Mode: console
+      Level: info
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: courier-api-config
+  namespace: sfexpress
+data:
+  courier-api.yaml: |
+    Name: courier-api
+    Host: 0.0.0.0
+    Port: 8889
+    Mode: pro
+    Auth:
+      AccessSecret: ${JWT_SECRET}
+      AccessExpire: 86400
+    CourierRpc:
+      Etcd:
+        Hosts:
+          - etcd:2379
+        Key: courier.rpc
+    PickupRpc:
+      Etcd:
+        Hosts:
+          - etcd:2379
+        Key: courier.rpc
+    DeliveryRpc:
+      Etcd:
+        Hosts:
+          - etcd:2379
+        Key: courier.rpc
+    CommonRpc:
+      Etcd:
+        Hosts:
+          - etcd:2379
+        Key: courier.rpc
+    MessageRpc:
+      Etcd:
+        Hosts:
+          - etcd:2379
+        Key: courier.rpc
+    StatRpc:
+      Etcd:
+        Hosts:
+          - etcd:2379
+        Key: courier.rpc
+    FeedbackRpc:
+      Etcd:
+        Hosts:
+          - etcd:2379
+        Key: courier.rpc
+    Qiniu:
+      AccessKey: "${QINIU_ACCESS_KEY}"
+      SecretKey: "${QINIU_SECRET_KEY}"
+      Bucket: "shunfengkd"
+      Domain: "https://tfl4m517j.hd-bkt.clouddn.com"
+      UploadHost: "https://up-z2.qiniup.com"
+    Log:
+      ServiceName: courier-api
+      Mode: console
+      Level: info

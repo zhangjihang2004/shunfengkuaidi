@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package common;
+
+option go_package = "./common";
+
+// ============= 统一扫码 =============
+message ScanReq {
+  string content   = 1;  // 扫码内容：SF开头=运单号，6位数字=取件码，其它=柜机码
+  int64  courierId = 2;
+}
+
+message ScanResp {
+  string type      = 1;  // tracking_no / pickup_code / cabinet_code / unknown
+  string orderNo   = 2;  // 匹配到的订单号
+  string trackingNo = 3; // 运单号
+  string pickupCode = 4; // 取件码
+}
+
+// ============= 位置上报 =============
+message LocationReq {
+  int64  courierId = 1;
+  string lng       = 2;  // 经度
+  string lat       = 3;  // 纬度
+  string address   = 4;  // 地址（可选）
+}
+
+message LocationResp {
+  int64 id = 1;
+}
+
+service Common {
+  rpc Scan(ScanReq) returns (ScanResp);
+  rpc UploadLocation(LocationReq) returns (LocationResp);
+}

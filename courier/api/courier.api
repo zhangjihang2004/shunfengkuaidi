@@ -1,0 +1,237 @@
+syntax = "v1"
+
+info (
+	title:   "快递员端接口"
+	desc:    "顺丰快递员端 API"
+	author:  "sfexpress"
+	version: "v1"
+)
+
+// ============= 登录 =============
+type (
+	LoginReq {
+		Phone    string `json:"phone"`
+		Password string `json:"password,optional"`
+		Code     string `json:"code,optional"`
+	}
+	CourierInfo {
+		CourierId    int64  `json:"courierId"`
+		Name         string `json:"name"`
+		Phone        string `json:"phone"`
+		Avatar       string `json:"avatar"`
+		Outlet       string `json:"outlet"`
+		OutletId     int64  `json:"outletId"`
+		OnlineStatus int64  `json:"onlineStatus"`
+		Role         int64  `json:"role"`
+	}
+	LoginResp {
+		Token       string      `json:"token"`
+		ExpireAt    int64       `json:"expireAt"`
+		CourierInfo CourierInfo `json:"courierInfo"`
+	}
+)
+
+// ============= 个人信息 + 今日任务 =============
+type (
+	InfoReq  {}
+	TodayTaskStat {
+		PendingPickup   int64 `json:"pendingPickup"` // 待取件
+		PendingDelivery int64 `json:"pendingDelivery"` // 待派件
+		FinishedPickup  int64 `json:"finishedPickup"` // 已完成取件
+		FinishedDeliver int64 `json:"finishedDeliver"` // 已完成派件
+	}
+	InfoResp {
+		CourierInfo CourierInfo   `json:"courierInfo"`
+		TodayStat   TodayTaskStat `json:"todayStat"`
+	}
+)
+
+// ============= 上下线 =============
+type (
+	StatusReq {
+		Status int64 `json:"status,options=[0,1]"` // 0 离线  1 在线
+	}
+	StatusResp {
+		Status    int64 `json:"status"`
+		UpdatedAt int64 `json:"updatedAt"`
+	}
+)
+
+// ============= 发送验证码 =============
+type (
+	SendSmsCodeReq {
+		Phone string `json:"phone"`
+	}
+	SendSmsCodeResp {
+		ExpireSec int64 `json:"expireSec"`
+	}
+)
+
+@server (
+	group:  courier
+	prefix: /api/courier
+)
+service courier-api {
+	@handler login
+	post /login (LoginReq) returns (LoginResp)
+
+	@handler sendSmsCode
+	post /sms/send (SendSmsCodeReq) returns (SendSmsCodeResp)
+}
+
+@server (
+	group:      courier
+	prefix:     /api/courier
+	jwt:        Auth
+	middleware: CourierAuth
+)
+service courier-api {
+	@handler info
+	get /info (InfoReq) returns (InfoResp)
+
+	@handler status
+	post /status (StatusReq) returns (StatusResp)
+}
+
+// ============= 收件模块 =============
+type (
+	// 2.1 创建寄件订单
+	PickupCreateReq {
+		SenderName      string  `json:"senderName"`
+		SenderPhone     string  `json:"senderPhone"`
+		SenderAddress   string  `json:"senderAddress"`
+		ReceiverName    string  `json:"receiverName"`
+		ReceiverPhone   string  `json:"receiverPhone"`
+		ReceiverAddress string  `json:"receiverAddress"`
+		ItemName        string  `json:"itemName"`
+		ItemWeight      float64 `json:"itemWeight"`
+	}
+	PickupCreateResp {
+		OrderNo    string `json:"orderNo"`
+		PickupCode string `json:"pickupCode"`
+	}
+	// 2.2 收件列表
+	PickupListReq {
+		PickupStatus int64 `json:"pickupStatus,optional"` // 0=全部 1=待取 2=已取 3=异常
+		Page         int64 `json:"page,optional"`
+		PageSize     int64 `json:"pageSize,optional"`
+	}
+	OrderItem {
+		Id              int64   `json:"id"`
+		OrderNo         string  `json:"orderNo"`
+		SenderName      string  `json:"senderName"`
+		SenderPhone     string  `json:"senderPhone"`
+		SenderAddress   string  `json:"senderAddress"`
+		ReceiverName    string  `json:"receiverName"`
+		ReceiverPhone   string  `json:"receiverPhone"`
+		ReceiverAddress string  `json:"receiverAddress"`
+		ItemName        string  `json:"itemName"`
+		ItemWeight      float64 `json:"itemWeight"`
+		TrackingNo      string  `json:"trackingNo"`
+		PickupStatus    int64   `json:"pickupStatus"`
+		ExceptionType   int64   `json:"exceptionType"`
+		PickupCode      string  `json:"pickupCode"`
+		CreatedAt       int64   `json:"createdAt"`
+	}
+	PickupListResp {
+		Orders []OrderItem `json:"orders"`
+		Total  int64       `json:"total"`
+	}
+	// 2.3 扫码揽收
+	PickupScanReq {
+		OrderNo      string  `json:"orderNo,optional"`
+		PickupCode   string  `json:"pickupCode,optional"`
+		ActualWeight float64 `json:"actualWeight"`
+		PhotoUrl     string  `json:"photoUrl,optional"`
+	}
+	PickupScanResp {
+		TrackingNo string `json:"trackingNo"`
+		OrderNo    string `json:"orderNo"`
+	}
+	// 2.4 生成面单
+	PickupPrintReq {
+		OrderNo string `json:"orderNo"`
+	}
+	PickupPrintResp {
+		OrderNo      string  `json:"orderNo"`
+		TrackingNo   string  `json:"trackingNo"`
+		SenderName   string  `json:"senderName"`
+		SenderAddr   string  `json:"senderAddr"`
+		ReceiverName string  `json:"receiverName"`
+		ReceiverAddr string  `json:"receiverAddr"`
+		ItemName     string  `json:"itemName"`
+		ActualWeight float64 `json:"actualWeight"`
+	}
+	// 2.5 收件异常
+	PickupAbnormalReq {
+		OrderNo       string `json:"orderNo"`
+		ExceptionType int64  `json:"exceptionType,options=[1,2,3,4]"` // 1=拒收 2=地址错误 3=联系不上 4=其他
+		Remark        string `json:"remark,optional"`
+	}
+	PickupAbnormalResp {
+		OrderNo string `json:"orderNo"`
+	}
+	// 2.6 收件详情
+	PickupDetailReq {
+		OrderNo string `json:"orderNo,optional"`
+	}
+	PickupDetailResp {
+		Id              int64   `json:"id"`
+		OrderNo         string  `json:"orderNo"`
+		SenderName      string  `json:"senderName"`
+		SenderPhone     string  `json:"senderPhone"`
+		SenderAddress   string  `json:"senderAddress"`
+		ReceiverName    string  `json:"receiverName"`
+		ReceiverPhone   string  `json:"receiverPhone"`
+		ReceiverAddress string  `json:"receiverAddress"`
+		ItemName        string  `json:"itemName"`
+		ItemWeight      float64 `json:"itemWeight"`
+		ActualWeight    float64 `json:"actualWeight"`
+		PickupCode      string  `json:"pickupCode"`
+		TrackingNo      string  `json:"trackingNo"`
+		PhotoUrl        string  `json:"photoUrl"`
+		ExceptionType   int64   `json:"exceptionType"`
+		ExceptionRemark string  `json:"exceptionRemark"`
+		PickupStatus    int64   `json:"pickupStatus"`
+		PickedAt        int64   `json:"pickedAt"`
+		CreatedAt       int64   `json:"createdAt"`
+	}
+	// 2.7 重发取件码短信
+	PickupSmsReq {
+		OrderNo string `json:"orderNo"`
+		Phone   string `json:"phone"`
+	}
+	PickupSmsResp {
+		PickupCode string `json:"pickupCode"`
+	}
+)
+
+@server (
+	group:      pickup
+	prefix:     /api/pickup
+	jwt:        Auth
+	middleware: CourierAuth
+)
+service courier-api {
+	@handler pickupCreate
+	post /create (PickupCreateReq) returns (PickupCreateResp)
+
+	@handler pickupList
+	get /list (PickupListReq) returns (PickupListResp)
+
+	@handler pickupScan
+	post /scan (PickupScanReq) returns (PickupScanResp)
+
+	@handler pickupPrint
+	post /print (PickupPrintReq) returns (PickupPrintResp)
+
+	@handler pickupAbnormal
+	post /abnormal (PickupAbnormalReq) returns (PickupAbnormalResp)
+
+	@handler pickupDetail
+	get /detail (PickupDetailReq) returns (PickupDetailResp)
+
+	@handler pickupSms
+	post /sms (PickupSmsReq) returns (PickupSmsResp)
+}
+

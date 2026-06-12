@@ -1,0 +1,146 @@
+syntax = "proto3";
+
+package pickup;
+
+option go_package = "./pickup";
+
+// ============= 创建寄件订单 =============
+message CreatePickupReq {
+  string senderName      = 1;
+  string senderPhone     = 2;
+  string senderAddress   = 3;
+  string receiverName    = 4;
+  string receiverPhone   = 5;
+  string receiverAddress = 6;
+  string itemName        = 7;
+  double itemWeight      = 8;
+  int64  courierId       = 9;
+}
+
+message CreatePickupResp {
+  string orderNo    = 1;
+  string pickupCode = 2;
+}
+
+// ============= 收件列表 =============
+message ListPickupReq {
+  int64 courierId    = 1;
+  int64 pickupStatus = 2;  // 0=全部 1=待取 2=已取 3=异常
+  int64 page         = 3;
+  int64 pageSize     = 4;
+}
+
+message OrderItem {
+  int64  id              = 1;
+  string orderNo         = 2;
+  string senderName      = 3;
+  string senderPhone     = 4;
+  string senderAddress   = 5;
+  string receiverName    = 6;
+  string receiverPhone   = 7;
+  string receiverAddress = 8;
+  string itemName        = 9;
+  double itemWeight      = 10;
+  string trackingNo      = 11;
+  int64  pickupStatus    = 12;
+  int64  exceptionType   = 13;
+  string pickupCode      = 14;
+  int64  createdAt       = 15;
+}
+
+message ListPickupResp {
+  repeated OrderItem orders = 1;
+  int64 total               = 2;
+}
+
+// ============= 扫码揽收 =============
+message ScanPickupReq {
+  string orderNo       = 1;
+  string pickupCode    = 2;  // orderNo 或 pickupCode 二选一
+  double actualWeight  = 3;
+  string photoUrl      = 4;
+  int64  courierId     = 5;
+}
+
+message ScanPickupResp {
+  string trackingNo = 1;
+  string orderNo    = 2;
+}
+
+// ============= 生成面单 =============
+message PrintPickupReq {
+  string orderNo = 1;
+  int64  courierId = 2;
+}
+
+message PrintPickupResp {
+  string orderNo     = 1;
+  string trackingNo  = 2;
+  string senderName  = 3;
+  string senderAddr  = 4;
+  string receiverName = 5;
+  string receiverAddr = 6;
+  string itemName    = 7;
+  double actualWeight = 8;
+}
+
+// ============= 收件异常 =============
+message AbnormalPickupReq {
+  string orderNo      = 1;
+  int64  exceptionType = 2;  // 1=拒收 2=地址错误 3=联系不上 4=其他
+  string remark        = 3;
+  int64  courierId     = 4;
+}
+
+message AbnormalPickupResp {
+  string orderNo = 1;
+}
+
+// ============= 收件详情 =============
+message DetailPickupReq {
+  string orderNo = 1;
+  int64  courierId = 2;
+}
+
+message DetailPickupResp {
+  int64  id              = 1;
+  string orderNo         = 2;
+  string senderName      = 3;
+  string senderPhone     = 4;
+  string senderAddress   = 5;
+  string receiverName    = 6;
+  string receiverPhone   = 7;
+  string receiverAddress = 8;
+  string itemName        = 9;
+  double itemWeight      = 10;
+  double actualWeight    = 11;
+  string pickupCode      = 12;
+  string trackingNo      = 13;
+  string photoUrl        = 14;
+  int64  exceptionType   = 15;
+  string exceptionRemark = 16;
+  int64  pickupStatus    = 17;
+  int64  pickedAt        = 18;
+  int64  createdAt       = 19;
+}
+
+// ============= 重发取件码短信 =============
+message SendPickupSmsReq {
+  string orderNo   = 1;
+  string phone     = 2;
+  int64  courierId = 3;
+}
+
+message SendPickupSmsResp {
+  string pickupCode = 1;
+}
+
+service Pickup {
+  rpc CreatePickup(CreatePickupReq) returns (CreatePickupResp);
+  rpc ListPickup(ListPickupReq) returns (ListPickupResp);
+  rpc ScanPickup(ScanPickupReq) returns (ScanPickupResp);
+  rpc PrintPickup(PrintPickupReq) returns (PrintPickupResp);
+  rpc AbnormalPickup(AbnormalPickupReq) returns (AbnormalPickupResp);
+  rpc DetailPickup(DetailPickupReq) returns (DetailPickupResp);
+  rpc SendPickupSms(SendPickupSmsReq) returns (SendPickupSmsResp);
+}
