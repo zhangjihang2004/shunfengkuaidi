@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: courier-web
-          image: ghcr.io/your-org/sfexpress-web:latest
+          image: ghcr.io/zhangjihang2004/sfexpress-web:latest
           ports:
             - containerPort: 80
           readinessProbe:
@@ -57,7 +57,7 @@ metadata:
 spec:
   ingressClassName: nginx
   rules:
-    - host: courier.your-domain.com
+    - host: courier.sfexpress.com
       http:
         paths:
           - path: /

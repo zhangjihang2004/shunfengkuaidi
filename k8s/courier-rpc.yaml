@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: courier-rpc
-          image: ghcr.io/your-org/sfexpress-rpc:latest
+          image: ghcr.io/zhangjihang2004/sfexpress-rpc:latest
           ports:
             - containerPort: 9001
           envFrom:

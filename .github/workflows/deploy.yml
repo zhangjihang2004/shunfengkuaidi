@@ -74,9 +74,9 @@ jobs:
 
       - name: Update image tags
         run: |
-          sed -i "s|ghcr.io/your-org/sfexpress-api:latest|${{ env.IMAGE_PREFIX }}/sfexpress-api:${{ github.sha }}|g" k8s/courier-api.yaml
-          sed -i "s|ghcr.io/your-org/sfexpress-rpc:latest|${{ env.IMAGE_PREFIX }}/sfexpress-rpc:${{ github.sha }}|g" k8s/courier-rpc.yaml
-          sed -i "s|ghcr.io/your-org/sfexpress-web:latest|${{ env.IMAGE_PREFIX }}/sfexpress-web:${{ github.sha }}|g" k8s/courier-web.yaml
+          sed -i "s|ghcr.io/zhangjihang2004/sfexpress-api:latest|${{ env.IMAGE_PREFIX }}/sfexpress-api:${{ github.sha }}|g" k8s/courier-api.yaml
+          sed -i "s|ghcr.io/zhangjihang2004/sfexpress-rpc:latest|${{ env.IMAGE_PREFIX }}/sfexpress-rpc:${{ github.sha }}|g" k8s/courier-rpc.yaml
+          sed -i "s|ghcr.io/zhangjihang2004/sfexpress-web:latest|${{ env.IMAGE_PREFIX }}/sfexpress-web:${{ github.sha }}|g" k8s/courier-web.yaml
 
       - name: Apply K8s manifests
         run: |
