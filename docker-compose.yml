@@ -1,0 +1,57 @@
+services:
+  etcd:
+    image: bitnami/etcd:3.5
+    environment:
+      - ALLOW_NONE_AUTHENTICATION=yes
+      - ETCD_ADVERTISE_CLIENT_URLS=http://etcd:2379
+    ports:
+      - "2379:2379"
+    volumes:
+      - etcd_data:/bitnami/etcd
+    restart: always
+    healthcheck:
+      test: ["CMD", "etcdctl", "endpoint", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  courier-rpc:
+    build:
+      context: ./courier
+      dockerfile: rpc/Dockerfile
+    environment:
+      - MYSQL_DSN=${MYSQL_DSN}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - AMAP_API_KEY=${AMAP_API_KEY}
+    depends_on:
+      etcd:
+        condition: service_healthy
+    restart: always
+
+  courier-api:
+    build:
+      context: ./courier
+      dockerfile: api/Dockerfile
+    ports:
+      - "8889:8889"
+    environment:
+      - JWT_SECRET=${JWT_SECRET}
+      - QINIU_ACCESS_KEY=${QINIU_ACCESS_KEY}
+      - QINIU_SECRET_KEY=${QINIU_SECRET_KEY}
+    depends_on:
+      - courier-rpc
+    restart: always
+
+  courier-web:
+    build:
+      context: ./courier-app
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - courier-api
+    restart: always
+
+volumes:
+  etcd_data:
