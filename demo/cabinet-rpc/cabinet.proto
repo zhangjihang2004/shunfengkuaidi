@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package cabinet;
+option go_package = "./cabinet";
+
+message CreateCabinetReq {
+  string name = 1;
+  string address = 2;
+}
+
+message CabinetResp {
+  int64 id = 1;
+  string name = 2;
+  string address = 3;
+  int32 status = 4;
+}
+
+message ListReq {
+}
+
+message ListCabinetsResp {
+  repeated CabinetResp cabinets = 1;
+}
+
+message BoxInfo {
+  int64 id = 1;
+  int64 cabinetId = 2;
+  string boxNo = 3;
+  int32 size = 4;
+  int32 status = 5;
+}
+
+message AddBoxReq {
+  int64 cabinetId = 1;
+  string boxNo = 2;
+  int32 size = 3;
+}
+
+message AddBoxesReq {
+  int64 cabinetId = 1;
+  repeated AddBoxReq boxes = 2;
+}
+
+message AddBoxesResp {
+  bool success = 1;
+}
+
+message ListFreeBoxesReq {
+  int64 cabinetId = 1;
+}
+
+message ListBoxesResp {
+  repeated BoxInfo boxes = 1;
+}
+
+message AllocateReq {
+  int64 boxId = 1;
+}
+
+message BoxResp {
+  int64 id = 1;
+  string boxNo = 2;
+  int32 size = 3;
+  bool success = 4;
+}
+
+message ReleaseReq {
+  int64 boxId = 1;
+}
+
+message Empty {
+}
+
+message CabinetStatusReq {
+  int64 cabinetId = 1;
+}
+
+message CabinetStatusResp {
+  int32 total = 1;
+  int32 free = 2;
+  int32 occupied = 3;
+}
+
+message GetCabinetReq {
+  int64 id = 1;
+}
+
+service Cabinet {
+  rpc CreateCabinet(CreateCabinetReq) returns (CabinetResp);
+  rpc GetCabinet(GetCabinetReq) returns (CabinetResp);
+  rpc ListCabinets(ListReq) returns (ListCabinetsResp);
+  rpc AddBoxes(AddBoxesReq) returns (AddBoxesResp);
+  rpc ListFreeBoxes(ListFreeBoxesReq) returns (ListBoxesResp);
+  rpc AllocateBox(AllocateReq) returns (BoxResp);
+  rpc ReleaseBox(ReleaseReq) returns (Empty);
+  rpc CabinetStatus(CabinetStatusReq) returns (CabinetStatusResp);
+}

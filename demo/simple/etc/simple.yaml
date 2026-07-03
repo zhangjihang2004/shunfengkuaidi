@@ -1,0 +1,13 @@
+Name: cabinet-api
+Host: 0.0.0.0
+Port: 8888
+Log:
+  Mode: console
+  Level: info
+DataSource: root:4ay1nkal3u8ed77y@tcp(115.190.199.230:3306)/smart_cabinet_user?charset=utf8mb4&parseTime=true&loc=Asia%2FShanghai
+DataSourceCabinet: root:4ay1nkal3u8ed77y@tcp(115.190.199.230:3306)/smart_cabinet_cabinet?charset=utf8mb4&parseTime=true&loc=Asia%2FShanghai
+DataSourcePackage: root:4ay1nkal3u8ed77y@tcp(115.190.199.230:3306)/smart_cabinet_package?charset=utf8mb4&parseTime=true&loc=Asia%2FShanghai
+Redis:
+  Host: 115.190.199.230:6379
+  Pass: 4ay1nkal3u8ed77y
+  Type: node

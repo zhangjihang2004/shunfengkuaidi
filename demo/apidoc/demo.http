@@ -1,0 +1,121 @@
+### 1. 注册管理员
+POST http://localhost:8888/api/auth/register
+Content-Type: application/json
+
+{
+  "phone": "13800138000",
+  "password": "123456",
+  "nickname": "管理员",
+  "role": 3
+}
+
+### 2. 注册快递员
+POST http://localhost:8888/api/auth/register
+Content-Type: application/json
+
+{
+  "phone": "13800138001",
+  "password": "123456",
+  "nickname": "快递员小王",
+  "role": 2
+}
+
+### 3. 注册用户
+POST http://localhost:8888/api/auth/register
+Content-Type: application/json
+
+{
+  "phone": "13800138002",
+  "password": "123456",
+  "nickname": "用户小李",
+  "role": 1
+}
+
+### 4. 管理员登录
+POST http://localhost:8888/api/auth/login
+Content-Type: application/json
+
+{
+  "phone": "13800138000",
+  "password": "123456"
+}
+
+### 5. 快递员登录
+POST http://localhost:8888/api/auth/login
+Content-Type: application/json
+
+{
+  "phone": "13800138001",
+  "password": "123456"
+}
+
+### 6. 用户登录
+POST http://localhost:8888/api/auth/login
+Content-Type: application/json
+
+{
+  "phone": "13800138002",
+  "password": "123456"
+}
+
+### 7. 管理员创建柜机 (需要先替换 {{adminToken}})
+POST http://localhost:8888/api/admin/cabinets
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "丰巢-某某小区1号柜",
+  "address": "某某小区北门入口处"
+}
+
+### 8. 管理员添加柜口 (需要先替换 {{adminToken}} 和 {{cabinetId}})
+POST http://localhost:8888/api/admin/cabinets/{{cabinetId}}/boxes
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "boxes": [
+    {"boxNo": "A-01", "size": 1},
+    {"boxNo": "A-02", "size": 1},
+    {"boxNo": "A-03", "size": 2},
+    {"boxNo": "A-04", "size": 2},
+    {"boxNo": "A-05", "size": 3}
+  ]
+}
+
+### 9. 管理员查看柜机状态 (需要先替换 {{adminToken}} 和 {{cabinetId}})
+GET http://localhost:8888/api/admin/cabinets/{{cabinetId}}/status
+Authorization: Bearer {{adminToken}}
+
+### 10. 快递员查看柜机列表 (需要先替换 {{courierToken}})
+GET http://localhost:8888/api/courier/cabinets
+Authorization: Bearer {{courierToken}}
+
+### 11. 快递员查看空闲柜口 (需要先替换 {{courierToken}} 和 {{cabinetId}})
+GET http://localhost:8888/api/courier/cabinets/{{cabinetId}}/boxes
+Authorization: Bearer {{courierToken}}
+
+### 12. 快递员投件 (需要先替换 {{courierToken}}, {{cabinetId}}, {{boxId}})
+POST http://localhost:8888/api/courier/dropoff
+Content-Type: application/json
+Authorization: Bearer {{courierToken}}
+
+{
+  "trackingNo": "SF1234567890",
+  "userPhone": "13800138002",
+  "cabinetId": {{cabinetId}},
+  "boxId": {{boxId}}
+}
+
+### 13. 用户查看包裹列表 (需要先替换 {{userToken}})
+GET http://localhost:8888/api/user/packages
+Authorization: Bearer {{userToken}}
+
+### 14. 用户取件 (需要先替换 {{userToken}} 和 {{pickupCode}})
+POST http://localhost:8888/api/user/pickup
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "pickupCode": "{{pickupCode}}"
+}

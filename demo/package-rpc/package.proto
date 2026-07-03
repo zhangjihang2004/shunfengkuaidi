@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package package;
+option go_package = "./pb";
+
+message DropoffReq {
+  string trackingNo = 1;
+  int64 courierId = 2;
+  string userPhone = 3;
+  int64 cabinetId = 4;
+  int64 boxId = 5;
+}
+
+message DropoffResp {
+  int64 packageId = 1;
+  string pickupCode = 2;
+}
+
+message PickupReq {
+  string pickupCode = 1;
+}
+
+message PickupResp {
+  bool success = 1;
+  string trackingNo = 2;
+}
+
+message ListByUserReq {
+  string phone = 1;
+}
+
+message ListByCourierReq {
+  int64 courierId = 1;
+}
+
+message PackageInfo {
+  int64 id = 1;
+  string trackingNo = 2;
+  int64 courierId = 3;
+  string userPhone = 4;
+  int64 cabinetId = 5;
+  int64 boxId = 6;
+  string pickupCode = 7;
+  int32 status = 8;
+  string storedAt = 9;
+  string pickedAt = 10;
+}
+
+message ListResp {
+  repeated PackageInfo packages = 1;
+}
+
+service Package {
+  rpc Dropoff(DropoffReq) returns (DropoffResp);
+  rpc Pickup(PickupReq) returns (PickupResp);
+  rpc ListByUser(ListByUserReq) returns (ListResp);
+  rpc ListByCourier(ListByCourierReq) returns (ListResp);
+}

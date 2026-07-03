@@ -1,0 +1,150 @@
+type RegisterReq {
+	Phone    string `json:"phone"`
+	Password string `json:"password"`
+	Nickname string `json:"nickname"`
+	Role     int    `json:"role"`
+}
+
+type LoginReq {
+	Phone    string `json:"phone"`
+	Password string `json:"password"`
+}
+
+type LoginResp {
+	UserId   int64  `json:"userId"`
+	Phone    string `json:"phone"`
+	Nickname string `json:"nickname"`
+	Role     int    `json:"role"`
+	Token    string `json:"token"`
+}
+
+type CreateCabinetReq {
+	Name    string `json:"name"`
+	Address string `json:"address"`
+}
+
+type CabinetInfo {
+	Id      int64  `json:"id"`
+	Name    string `json:"name"`
+	Address string `json:"address"`
+	Status  int    `json:"status"`
+}
+
+type ListCabinetsResp {
+	Cabinets []CabinetInfo `json:"cabinets"`
+}
+
+type BoxInfo {
+	Id     int64  `json:"id"`
+	BoxNo  string `json:"boxNo"`
+	Size   int    `json:"size"`
+	Status int    `json:"status"`
+}
+
+type AddBoxReq {
+	BoxNo string `json:"boxNo"`
+	Size  int    `json:"size"`
+}
+
+type AddBoxesReq {
+	Boxes []AddBoxReq `json:"boxes"`
+}
+
+type ListBoxesResp {
+	Boxes []BoxInfo `json:"boxes"`
+}
+
+type DropoffReq {
+	TrackingNo string `json:"trackingNo"`
+	UserPhone  string `json:"userPhone"`
+	CabinetId  int64  `json:"cabinetId"`
+	BoxId      int64  `json:"boxId"`
+}
+
+type DropoffResp {
+	PackageId  int64  `json:"packageId"`
+	PickupCode string `json:"pickupCode"`
+}
+
+type PickupReq {
+	PickupCode string `json:"pickupCode"`
+}
+
+type PickupResp {
+	Success    bool   `json:"success"`
+	TrackingNo string `json:"trackingNo"`
+}
+
+type PackageInfo {
+	Id          int64  `json:"id"`
+	TrackingNo  string `json:"trackingNo"`
+	UserPhone   string `json:"userPhone"`
+	CabinetId   int64  `json:"cabinetId"`
+	BoxId       int64  `json:"boxId"`
+	PickupCode  string `json:"pickupCode"`
+	Status      int    `json:"status"`
+	StoredAt    string `json:"storedAt"`
+	PickedAt    string `json:"pickedAt"`
+}
+
+type ListPackagesResp {
+	Packages []PackageInfo `json:"packages"`
+}
+
+type CabinetStatusResp {
+	Total    int `json:"total"`
+	Free     int `json:"free"`
+	Occupied int `json:"occupied"`
+}
+
+@server(
+	prefix: /api
+)
+service cabinet-api {
+	@handler register
+	post /auth/register (RegisterReq) returns (BaseResp)
+
+	@handler login
+	post /auth/login (LoginReq) returns (LoginResp)
+}
+
+@server(
+	prefix: /api
+	middleware: Auth
+)
+service cabinet-api {
+	@handler userPackages
+	get /user/packages () returns (ListPackagesResp)
+
+	@handler userPickup
+	post /user/pickup (PickupReq) returns (PickupResp)
+
+	@handler courierCabinets
+	get /courier/cabinets () returns (ListCabinetsResp)
+
+	@handler courierBoxes
+	get /courier/cabinets/:id/boxes () returns (ListBoxesResp)
+
+	@handler courierDropoff
+	post /courier/dropoff (DropoffReq) returns (DropoffResp)
+
+	@handler courierPackages
+	get /courier/packages () returns (ListPackagesResp)
+
+	@handler adminCreateCabinet
+	post /admin/cabinets (CreateCabinetReq) returns (CabinetInfo)
+
+	@handler adminListCabinets
+	get /admin/cabinets () returns (ListCabinetsResp)
+
+	@handler adminAddBoxes
+	post /admin/cabinets/:id/boxes (AddBoxesReq) returns (BaseResp)
+
+	@handler adminCabinetStatus
+	get /admin/cabinets/:id/status () returns (CabinetStatusResp)
+}
+
+type BaseResp {
+	Code int    `json:"code"`
+	Msg  string `json:"msg"`
+}
